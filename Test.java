@@ -1,380 +1,1050 @@
-Act as a Senior Java Technical Architect, Spring AI Engineer, Agentic AI Engineer and Enterprise Banking Security Architect.
+# RFAIC Business Backend POC 1.2
 
-Analyze my existing RFAIC Business MCP POC 1.0 project available in the current IntelliJ workspace and upgrade it to:
+## 1. Role and objective
 
-RFAIC Business MCP POC 1.1 — Dynamic Business Query Framework & PII Protection.
+Act as a Senior Java Technical Architect, Spring Boot Architect, Spring Security Engineer and Enterprise Banking Security Architect.
 
-## 1. Current project baseline
+Create a new independently runnable Spring Boot application named:
 
-The existing application is working successfully with GitHub Copilot Agent Mode.
+rfaic-business-backend-poc
 
-Current technology stack:
+This application will act as a simulated retail financing business backend for an existing Spring AI MCP Server named rfaic-business-mcp-poc.
+
+Implement actual working Java code, configuration files, HTML templates, synthetic JSON repositories, REST endpoints, security components, automated tests and documentation.
+
+Do not provide only sample code or architecture recommendations.
+
+The application must support:
+
+- Dummy user authentication
+- Thymeleaf login page
+- Secure browser-to-MCP session handoff
+- Session management
+- Logout
+- ADMIN and ASSOCIATE roles
+- Multiple users per merchant
+- Multiple merchants per user
+- HQ and child merchant hierarchy
+- Program and promotion associations
+- Application ownership
+- User-level data isolation
+- Dynamic business search
+- Dynamic reporting
+- PII protection
+- Security auditing
+
+All identities and business data must be synthetic.
+
+No actual enterprise API integration is required.
+
+## 2. Technology stack
+
+Use:
 
 - Java 25
 - Spring Boot 4.x
-- Spring AI 2.x
 - Gradle 9.x
-- Model Context Protocol (MCP)
-- STDIO transport
-- GitHub Copilot Agent Mode
-- Enterprise Nexus
-- Java-based Business Orchestrator
-- Configuration-driven Business Workflow
-- Business API Catalog
-- Dynamic Request Mapper
-- Dummy/Real API Data Source Router
-- Static User Context
-- Deterministic Business Rules
-
-First inspect the complete existing codebase, configurations, dummy responses, tests and documentation.
-
-Do not recreate the project from scratch. Reuse the existing architecture, dependency versions, packages and working functionality.
-
-Do not introduce AWS GenAI, Apigee, a database, Python, Node.js, LangChain, LangGraph or additional infrastructure.
-
-## 2. Business objective
-
-Currently, most MCP tools support specific individual business requests.
-
-For example:
-
-"What is the status of APP100001?" works.
-
-However:
-
-"Give me all applications for merchant M1001" is not supported.
-
-Enhance the complete Business MCP Server so users can ask different natural-language business questions involving individual records, multiple records, searching, filtering, sorting, pagination, comparisons, aggregations and multi-tool chaining.
-
-Do not create a separate MCP tool for every variation of a user question.
-
-Build reusable business capabilities that support different question patterns while enforcing approved query policies, backend capabilities and data access restrictions.
-
-## 3. Preserve and enhance existing MCP tools
-
-Retain the following nine MCP tools and maintain backward compatibility:
-
-1. get_application_summary
-2. get_application_status
-3. get_application_status_history
-4. explain_application_status
-5. get_next_permitted_action
-6. get_merchant_configuration
-7. get_prequalification_status
-8. get_available_financing_programs
-9. get_application_report
-
-Introduce three additional MCP tools:
-
-10. search_applications
-11. search_merchants
-12. search_prequalifications
-
-Maintain separate Java classes under their respective business domain packages.
-
-Update MCP tool names, descriptions and input schemas where necessary to improve automatic tool selection by GitHub Copilot, without breaking existing callers.
-
-Clearly describe supported inputs, output fields, limitations, read-only behavior and relationships with other MCP tools.
-
-## 4. Common Query Framework
-
-Implement a reusable Common Query Framework instead of duplicating search and filtering logic across MCP tools.
-
-Create appropriate packages and components for:
-
-- SearchRequest
-- SearchFilter
-- SortRequest
-- PaginationRequest
-- PaginatedResponse
-- DateRange
-- QueryValidator
-- FilterValidator
-- FilterService
-- SortingService
-- PaginationService
-- AggregationService
-- QueryService
-- QueryPolicy
-- QueryPolicyRegistry
-
-Use strongly typed Java models, enums and reusable components wherever appropriate.
-
-Support approved capabilities such as:
-
-- Single record lookup
-- Multiple record lookup
-- Search by merchant
-- Search by application ID
-- Search by store
-- Multiple status filters
-- Date-range filtering
-- Sorting
-- Pagination
-- Total record count
-- Grouping
-- Aggregation
-- Comparison
-- Latest N records
-- Empty result handling
-
-Do not expose arbitrary SQL, SpEL, executable expressions, dynamic API URLs or unrestricted query execution to Copilot.
-
-## 5. Configuration-driven Business Query Policy
-
-Introduce a new configuration directory:
-
-src/main/resources/query-policies/
-
-Create the following files:
-
-- application-query.yml
-- merchant-query.yml
-- prequalification-query.yml
-- financing-query.yml
-- reporting-query.yml
-
-Each query policy should define applicable capabilities such as:
-
-- Supported filter fields
-- Supported filter operators
-- Allowed status values
-- Required parameters
-- Optional parameters
-- Default values
-- Allowed sorting fields
-- Default sorting direction
-- Pagination limits
-- Maximum bulk request size
-- Maximum reporting date range
-- Allowed grouping fields
-- Allowed aggregation operations
-- Approved response fields
-- Merchant-level access restrictions
-
-Support only explicitly approved filters and operators.
-
-Use EQ, IN and BETWEEN where applicable. Introduce other operators only when there is a demonstrated business requirement.
-
-Use configurable default pagination of 20 records and a maximum page size of 100 records.
-
-Validate query policies during application startup.
-
-Fail safely for invalid configurations.
-
-## 6. Application Management enhancements
-
-Support business inquiries such as:
-
-- Give me all applications for merchant M1001.
-- Give me all approved applications for M1001.
-- Give me all declined applications.
-- Show applications awaiting prequalification acceptance.
-- Show all in-progress applications.
-- Give me the latest five applications.
-- Give me applications created between two dates.
-- Give me applications associated with a particular store.
-- Compare APP100001 and APP100002.
-- Show application history for multiple applications.
-- Explain why these applications are pending.
-- Tell me the next permitted action for each pending application.
-- Show me applications requiring customer follow-up.
-- Show the next page of application results.
-
-Implement ApplicationSearchTool.java and the corresponding APPLICATION_SEARCH API operation.
-
-Return paginated approved business records.
-
-Application status filtering must use the authoritative resolved business status, not an unrelated raw backend status.
-
-For real API mode, use existing approved search or bulk APIs. If the backend does not support a requested filter or final business status, return a controlled unsupported-capability response rather than fabricated results.
-
-Do not retrieve unlimited records or execute unbounded per-application API calls.
-
-## 7. Merchant Management enhancements
-
-Implement MerchantSearchTool.java and MERCHANT_SEARCH API operation.
-
-Support questions such as:
-
-- Give me all authorized merchants.
-- Show all active merchants.
-- Show all inactive merchants.
-- Give me merchants enabled for EOP.
-- Show merchants supporting prequalification.
-- Show merchant configuration for M1001.
-- Compare merchant configurations.
-- Show stores associated with a merchant.
-- Find merchants supporting particular business features.
-- Show merchants with pending applications.
-
-Enforce the configured merchant access scope before querying backend systems and before returning results.
-
-Do not interpret "all merchants" as unrestricted enterprise-wide access.
-
-## 8. Prequalification enhancements
-
-Implement PrequalificationSearchTool.java and PREQUALIFICATION_SEARCH API operation.
-
-Support questions such as:
-
-- Give me all prequalified applications for M1001.
-- Show offers awaiting acceptance.
-- Show expired prequalification offers.
-- Show accepted offers.
-- Show offers accepted during a particular date range.
-- Show offers expiring during a particular date range.
-- How many prequalification offers are pending?
-- Explain the next permitted action for pending offers.
-
-Apply existing approved EOP and prequalification business rules.
-
-Do not invent offer generation dates, acceptance dates, expiry dates or business decisions.
-
-## 9. Financing Program enhancements
-
-Enhance the existing FinancingProgramsTool to support applicable business inquiries such as:
-
-- Show all available financing programs for M1001.
-- Show financing programs for a $2,000 purchase.
-- Show promotional financing programs.
-- Compare financing programs for $2,000 and $5,000.
-- Filter financing programs by supported program attributes.
-- Compare available programs across authorized merchants.
-
-Preserve existing MCP input compatibility.
-
-If purchase amount is required by the backend, do not assume an arbitrary amount.
-
-Clearly distinguish merchant financing program availability from individual customer credit eligibility.
-
-## 10. Reporting enhancements
-
-Enhance ApplicationReportTool to support applicable business inquiries such as:
-
-- Give me today's application report.
-- Give me this month's application report.
-- Compare two reporting periods.
-- How many applications are approved?
-- Calculate the approved application percentage.
-- Group applications by status.
-- Group applications by merchant.
-- Group applications by store.
-- Show prequalification acceptance statistics.
-- Give me a management-level business summary.
-
-Use deterministic Java calculations or authoritative backend reporting values.
-
-Do not calculate enterprise-wide totals using only a single page of search results.
-
-Clearly distinguish total matching records, returned records, aggregate results and incomplete results.
-
-If a requested reporting dimension is not supported by the backend, return a controlled unsupported-capability response.
-
-## 11. Preserve and extend the existing four-configuration architecture
-
-Maintain the following configuration responsibilities:
-
-A. Business Query Policy
-
-Defines what business information can be searched, filtered, sorted, aggregated and returned.
-
-B. Business Workflow
-
-Defines which APIs must execute, their dependency order, sequential execution, parallel execution and previous-response input mappings.
-
-C. Business API Catalog
-
-Defines API identifiers, target systems, HTTP methods, endpoint paths, dummy response locations and real API approval settings.
-
-D. Dynamic Request Mapper
-
-Defines how MCP inputs, query filters, static user context and previous API responses are transformed into enterprise API request bodies.
-
-Add new workflow definitions:
-
-- application-search.yml
-- merchant-search.yml
-- prequalification-search.yml
-
-Update:
-
-- business-api-catalog.json
-- request-mappings.json
-- ApiOperation.java
-- BusinessOrchestrator.java
-- WorkflowRegistry
-- WorkflowValidator
-- WorkflowInputResolver
-- RequestMapper
-- DummyProvider
-- RealApiProvider
-
-Reuse the current implementation wherever possible.
-
-Do not hardcode new API execution dependencies inside BusinessOrchestrator when they belong in workflow configuration.
-
-Support optional request parameters, default values and typed request mappings without breaking existing workflows.
-
-Do not silently send unsupported filters or ignore them.
-
-## 12. Dummy and Real API execution
-
-Preserve the existing Y/N configuration.
-
-Y = Dummy JSON responses.
-
-N = Approved real enterprise APIs.
-
-For dummy mode:
-
-- Create realistic synthetic application search, merchant search and prequalification search fixtures.
-- Include multiple synthetic records and merchants.
-- Include different statuses, stores and dates.
-- Ensure search results are consistent with existing individual application fixtures.
-- Implement actual filtering, sorting and pagination.
-- Do not return the same records for every search request.
-- Ensure report totals are either derived from the same dataset or explicitly documented as separate synthetic report scenarios.
-
-For real mode:
-
-- Prefer backend-side filtering, sorting and pagination.
-- Use verified API contracts.
-- Preserve existing approval controls.
-- Keep new API operations disabled for real execution until their actual enterprise contracts are configured and approved.
-- Never silently fall back from real data to dummy data.
-- Do not invent enterprise API endpoints or credentials and present them as verified.
-
-## 13. Centralized PII and sensitive data protection
-
-Implement a centralized PII protection layer if it does not already exist.
+- Spring Security
+- Spring MVC
+- Thymeleaf
+- Jakarta Validation
+- Jackson
+- BCrypt
+- HTML and CSS
+- SLF4J and Logback
+- JUnit
+- Spring Security Test
+- In-memory repositories
+- In-memory session management
+- Enterprise Nexus configuration where required
+
+Use compatible versions available through the configured enterprise Nexus repository.
+
+Do not expose or hardcode Nexus credentials.
+
+Do not introduce:
+
+- Spring AI
+- GitHub Copilot integration inside the backend
+- Actual enterprise authentication APIs
+- Actual enterprise business APIs
+- AWS
+- Apigee
+- Database
+- Redis
+- GemFire
+- Kafka
+- Python
+- Node.js
+- React
+- Angular
+- Docker
+- External identity provider
+
+The backend should be independently runnable from IntelliJ IDEA or Windows CMD.
+
+Default port: 8081.
+
+Bind to loopback by default.
+
+## 3. Application architecture
+
+Implement the following architecture:
+
+Browser or MCP REST Client
+→ Spring Security
+→ Session Authentication
+→ Authenticated User Context
+→ Business Authorization
+→ Merchant Hierarchy Resolution
+→ Role Permission Validation
+→ Resource Ownership Validation
+→ Business Service
+→ Synthetic JSON Repository
+→ Authorized Data Filtering
+→ Business Rules
+→ Response Allowlisting
+→ PII Protection
+→ Safe JSON Response
+
+The backend is the authoritative authentication and authorization boundary.
+
+Never rely on GitHub Copilot or the MCP client to enforce business permissions.
+
+## 4. Project structure
+
+Create an appropriate package structure based on the following:
+
+com.rfaic.backend
+
+- authentication
+  - controller
+  - service
+  - model
+  - session
+  - transaction
+- security
+  - configuration
+  - context
+  - authorization
+  - hierarchy
+  - policy
+  - audit
+- user
+  - controller
+  - service
+  - repository
+  - model
+- merchant
+  - controller
+  - service
+  - repository
+  - model
+- program
+- promotion
+- application
+- prequalification
+- financing
+- reporting
+- query
+- protection
+- repository
+- common
+- exception
+
+Use domain-based organization and reusable security components.
+
+Avoid unnecessary duplication and excessive abstraction.
+
+## 5. Synthetic data repository
 
 Create:
 
-- PiiProtectionProperties.java
-- PiiProtectionService.java
-- PiiProtectionException.java
+src/main/resources/dummy-data/
 
-Reuse or improve existing PII protection components if already implemented.
+Add:
 
-Integrate protection with ToolExecutionSupport so every MCP tool response passes through the protection boundary.
+- users.json
+- user-merchant-associations.json
+- merchants.json
+- merchant-stores.json
+- merchant-configurations.json
+- programs.json
+- promotions.json
+- applications.json
+- application-history.json
+- credit-decisions.json
+- prequalifications.json
+- financing-programs.json
 
-Implement:
+Create a centralized DummyDataLoader.
 
-- Explicit per-tool response field allowlisting
-- Nested JSON object validation
-- List and collection protection
-- Restricted field removal
-- Case-insensitive field-name normalization
-- Basic sensitive text detection
-- Safe error responses
-- Security audit logging
-- Fail-closed response validation
+Load synthetic records during application startup.
 
-Protect restricted customer information and credentials, including:
+Use strongly typed Java models.
 
-- Customer name
-- Social Security Number
+Validate:
+
+- Unique identifiers
+- Valid user references
+- Valid merchant references
+- Valid program references
+- Valid promotion references
+- Valid application references
+- Valid application owners
+- Valid parent merchant references
+- No circular merchant relationships
+- No orphan records
+- No inconsistent application and program ownership
+
+Fail startup safely for invalid mandatory data relationships.
+
+All reports should be calculated from the synthetic data rather than returning unrelated fixed report responses.
+
+## 6. Business entity relationships
+
+Implement these relationships:
+
+- One user can have one or more merchants.
+- One merchant can have one or more users.
+- Each user-merchant association has a role.
+- One HQ merchant can have multiple child merchants.
+- Child merchants can have additional descendants.
+- One merchant can have one or more programs.
+- One program can have one or more promotions.
+- One program can have one or more applications.
+- Every application has a creator and an owner.
+- Application history belongs to an application.
+- Credit decisions belong to an application.
+- Prequalification details belong to an application.
+
+Maintain the role on the user-merchant association, not exclusively on the user.
+
+For example, the same user can be an ADMIN for one merchant and an ASSOCIATE for another merchant.
+
+## 7. Merchant hierarchy
+
+Create the following merchant structure:
+
+M1000 — HQ Merchant
+
+- M1001 — Child Merchant
+- M1002 — Child Merchant
+- M1003 — Child Merchant
+- M1101 — Nested descendant under M1001
+
+M2000 — Independent Merchant
+
+M2000 must not belong to the M1000 hierarchy.
+
+Implement recursive HQ descendant resolution.
+
+A user assigned to an HQ merchant receives access to the HQ and all descendants, according to the effective inherited role.
+
+A user assigned only to a child merchant must not automatically receive access to its parent, siblings or unrelated merchants.
+
+For this POC, only explicit HQ assignments grant recursive inherited scope.
+
+Reject circular merchant hierarchies.
+
+## 8. Synthetic users
+
+Create these synthetic users.
+
+Pankaj:
+
+- User ID: USR001
+- Username: pankaj
+- Merchant: M1001
+- Role: ASSOCIATE
+
+Rahul:
+
+- User ID: USR002
+- Username: rahul
+- Merchant: M1001
+- Role: ASSOCIATE
+
+Amit:
+
+- User ID: USR003
+- Username: amit
+- Merchant: M1001
+- Role: ADMIN
+
+Priya:
+
+- User ID: USR004
+- Username: priya
+- Merchant: M1002
+- Role: ASSOCIATE
+
+Neha:
+
+- User ID: USR005
+- Username: neha
+- Merchant: M1000
+- Role: ADMIN
+
+Sagar:
+
+- User ID: USR006
+- Username: sagar
+- Merchant: M2000
+- Role: ADMIN
+
+Vijay:
+
+- User ID: USR007
+- Username: vijay
+- Merchant: M1000
+- Role: ASSOCIATE
+
+Rohit:
+
+- User ID: USR008
+- Username: rohit
+- M1001: ASSOCIATE
+- M1002: ASSOCIATE
+
+Kiran:
+
+- User ID: USR009
+- Username: kiran
+- M1001: ASSOCIATE
+- M2000: ADMIN
+
+Additionally, create an inactive user and an active user without any merchant assignments.
+
+Store user-merchant roles separately in user-merchant-associations.json.
+
+Store synthetic password hashes using BCrypt.
+
+Provide a safe local test-password initialization mechanism.
+
+Never use actual employee passwords.
+
+Do not return password hashes in any business API.
+
+## 9. Programs and promotions
+
+Create these programs:
+
+- P1001 belongs to M1001
+- P1002 belongs to M1001
+- P1003 belongs to M1002
+- P1004 belongs to M1003
+- P1101 belongs to M1101
+- P2001 belongs to M2000
+
+Create multiple promotions associated with these programs.
+
+Support synthetic business fields:
+
+- Program ID
+- Program name
+- Merchant ID
+- Program status
+- Promotion ID
+- Promotion name
+- Promotion status
+- Promotion start date
+- Promotion end date
+- Minimum purchase amount
+- Maximum purchase amount
+- Promotional financing duration
+
+Validate merchant and program associations before returning records.
+
+Program and promotion availability must not be presented as individual customer credit eligibility.
+
+## 10. Application ownership
+
+Create these base synthetic application records.
+
+APP100001:
+
+- Merchant: M1001
+- Program: P1001
+- Owner: USR001 — Pankaj
+- Final status: AWAITING_PREQUAL_ACCEPTANCE
+
+APP100002:
+
+- Merchant: M1001
+- Program: P1001
+- Owner: USR002 — Rahul
+- Final status: APPROVED
+
+APP100003:
+
+- Merchant: M1001
+- Program: P1001
+- Owner: USR001 — Pankaj
+- Final status: DECLINED
+
+APP100004:
+
+- Merchant: M1001
+- Program: P1002
+- Owner: USR002 — Rahul
+- Final status: IN_PROGRESS
+
+APP100005:
+
+- Merchant: M1002
+- Program: P1003
+- Owner: USR004 — Priya
+- Final status: PREQUAL_EXPIRED
+
+APP100006:
+
+- Merchant: M1003
+- Program: P1004
+- Owner: USR007 — Vijay
+- Final status: APPROVED
+
+APP100007:
+
+- Merchant: M1101
+- Program: P1101
+- Owner: USR007 — Vijay
+- Final status: IN_PROGRESS
+
+APP200001:
+
+- Merchant: M2000
+- Program: P2001
+- Owner: USR006 — Sagar
+- Final status: APPROVED
+
+Maintain these application attributes where applicable:
+
+- applicationId
+- programId
+- merchantId
+- storeId
+- ownerUserId
+- createdByUserId
+- createdDate
+- updatedDate
+- rawStatus
+- finalApplicationStatus
+- decisionReference
+- prequalReference
+
+The creator and owner can be the same for this read-only POC.
+
+Derive merchant ownership through the trusted program relationship.
+
+If merchantId is also stored on the application, validate that it matches the program's merchant.
+
+Create consistent credit decision, application history and prequalification fixtures.
+
+Additional synthetic datasets may be created to test filtering, sorting and pagination.
+
+Keep the base demonstration dataset consistent and document any additional records.
+
+## 11. Authentication
+
+Implement Spring Security authentication directly against users.json.
+
+Do not call actual authentication REST APIs or enterprise SSO.
+
+Create components equivalent to:
+
+- SecurityConfiguration
+- DummyUserDetailsService
+- AuthenticationService
+- LoginPageController
+- AuthenticationController
+- LoginTransactionService
+- SessionManagementService
+
+Validate:
+
+- Username
+- BCrypt password
+- Active user status
+- Login transaction validity
+- Login transaction expiration
+
+Return generic authentication failure messages.
+
+Add reasonable login attempt limits and login transaction rate limits.
+
+An authenticated user without merchant associations must not receive business data.
+
+Do not use any request-supplied role or merchant permission as authoritative.
+
+## 12. Thymeleaf login page
+
+Create:
+
+- templates/login.html
+- templates/login-success.html
+- templates/login-error.html
+- templates/logout-success.html
+- static/css/login.css
+
+Design a professional RFAIC Business Copilot login page containing:
+
+- RFAIC branding
+- Non-production environment label
+- Username
+- Password
+- Sign In button
+- Cancel option
+- Invalid credentials message
+- Expired transaction message
+- Successful authentication page
+- Instructions to return to GitHub Copilot
+
+Support secure username prepopulation from a login transaction.
+
+The prepopulated username is only a hint.
+
+The actual authenticated identity must come from successful password verification.
+
+Keep browser form CSRF protection enabled.
+
+Protect against session fixation.
+
+Escape user-controlled HTML.
+
+Prevent sensitive authentication pages from being cached.
+
+Do not expose passwords, private login proofs or bearer credentials in URLs or browser HTML.
+
+## 13. Secure MCP login handoff
+
+The MCP Server runs as a separate local process launched by GitHub Copilot.
+
+The browser login session must be securely connected to that MCP process.
+
+Implement a secure authorization-code-style handoff using:
+
+- Cryptographically random transaction identifiers
+- Private proof or PKCE-style challenge binding
+- Short-lived transactions
+- Single-use completion
+- Atomic transaction consumption
+- Replay prevention
+- Cancellation
+- Expiration
+- Login transaction ownership validation
+
+Proposed sequence:
+
+1. MCP creates a private verifier.
+2. MCP initiates login using a challenge derived from the verifier.
+3. Backend creates a short-lived login transaction.
+4. Backend returns a trusted browser login URL.
+5. User opens the Thymeleaf login page.
+6. User enters username and password.
+7. Spring Security authenticates the user.
+8. Backend binds authenticated user identity to the transaction.
+9. MCP completes the transaction using the private verifier.
+10. Backend validates the verifier and atomically consumes the transaction.
+11. Backend issues an opaque authenticated business session credential.
+
+The transaction identifier alone must not be sufficient to retrieve a session credential.
+
+Do not return bearer credentials to the browser or Copilot.
+
+Do not implement an endpoint that accepts only a username and returns an authenticated session.
+
+Document the exact login initiation, pending status, completion, cancellation and expiration contract.
+
+This is a local POC mechanism, not a replacement for production enterprise OAuth or OIDC.
+
+## 14. Authentication REST endpoint contracts
+
+Implement endpoints equivalent to:
+
+POST /api/auth/login/initiate
+
+Purpose: Create a secure login transaction.
+
+Input:
+
+- Optional username hint
+- Private-proof challenge
+
+Output:
+
+- Transaction identifier
+- Trusted login URL
+- Expiration
+- Login status
+
+GET /login
+
+Purpose: Render the Thymeleaf login page for a valid login transaction.
+
+POST /login
+
+Purpose: Authenticate synthetic username and password through Spring Security.
+
+POST /api/auth/login/complete
+
+Purpose: Validate the private proof and complete an authenticated transaction.
+
+Input:
+
+- Transaction identifier
+- Private verifier
+
+Output to the trusted MCP client only:
+
+- Opaque session credential
+- Expiration
+- Approved authenticated user context
+
+Return a controlled LOGIN_PENDING response if browser authentication is not complete.
+
+POST /api/auth/login/cancel
+
+Purpose: Cancel a pending login transaction securely.
+
+GET /api/auth/session
+
+Purpose: Validate the current bearer-authenticated session.
+
+POST /api/auth/logout
+
+Purpose: Revoke the current authenticated business session.
+
+GET /api/users/me
+
+Purpose: Retrieve approved current user context.
+
+GET /api/users/me/merchants
+
+Purpose: Retrieve the authenticated user's effective authorized merchant scope and roles.
+
+Use typed request and response DTOs.
+
+Document exact HTTP methods, fields, response schemas and error codes.
+
+Do not disable CSRF globally.
+
+Separate browser form authentication security from bearer-authenticated business API security.
+
+## 15. Session management
+
+Implement an authoritative in-memory session repository.
+
+Use cryptographically strong opaque bearer credentials.
+
+Prefer storing token digests rather than raw tokens in the backend repository.
+
+Maintain:
+
+- Internal session identifier
+- User ID
+- Creation timestamp
+- Last activity timestamp
+- Absolute expiration
+- Revocation status
+
+Default configuration:
+
+- Login transaction lifetime: 120 seconds
+- Session inactivity timeout: 30 minutes
+- Absolute session lifetime: 8 hours
+
+Use configurable timeouts.
+
+Enforce session expiration on every protected request.
+
+Use a Clock abstraction where helpful for automated testing.
+
+Session behavior:
+
+- Invalid credential: HTTP 401
+- Expired session: HTTP 401
+- Revoked session: HTTP 401
+- Authorized session: Continue to business authorization
+- Unauthorized business resource: HTTP 403
+
+Recalculate current permissions from trusted user and merchant associations.
+
+Do not trust stale permission values supplied by the client.
+
+## 16. Logout
+
+Implement backend session revocation.
+
+When MCP calls POST /api/auth/logout:
+
+- Validate the session credential where available.
+- Revoke the business session.
+- Invalidate the associated browser session where applicable.
+- Prevent stale browser authentication from silently authenticating another MCP login.
+- Cancel related pending login transactions where appropriate.
+- Generate a safe audit event.
+- Return a safe logout result.
+
+Repeated logout requests should be handled safely.
+
+After logout, subsequent requests using the previous session credential must be rejected.
+
+## 17. RBAC authorization
+
+Implement ADMIN and ASSOCIATE business roles.
+
+ADMIN permissions within the authorized merchant scope:
+
+- View merchants
+- View merchant configuration
+- View stores
+- View programs
+- View promotions
+- View all applications
+- View application history
+- View approved credit decision information
+- View prequalification information
+- View next permitted actions
+- Generate merchant-wide application reports
+
+ASSOCIATE permissions within the authorized merchant scope:
+
+- View merchants
+- View merchant configuration
+- View stores
+- View programs
+- View promotions
+- View owned applications only
+- View owned application history
+- View owned application prequalification
+- View owned application next permitted actions
+- Generate reports based on owned applications only
+
+Neither role can access:
+
+- Unrelated merchants
+- Restricted customer PII
+- Password hashes
+- Authentication credentials
+- Unapproved backend information
+- Business modification operations
+
+Create:
+
+src/main/resources/security/role-permissions.yml
+
+Implement a centralized permission registry.
+
+Use deny-by-default authorization.
+
+## 18. HQ role inheritance
+
+Implement these rules:
+
+Neha is ADMIN for M1000.
+
+Neha can access all applications within M1000 and its descendants:
+
+M1001, M1002, M1003 and M1101.
+
+Neha cannot access M2000.
+
+Vijay is ASSOCIATE for M1000.
+
+Vijay can access merchant and program information across the same hierarchy.
+
+However, Vijay can access only applications owned by Vijay.
+
+HQ inheritance expands merchant scope, not the user's privileges beyond the effective assigned role.
+
+For overlapping roles, use this proposed conservative POC policy:
+
+- Explicit direct merchant role takes precedence over inherited role.
+- Conflicting inherited roles use the less privileged role.
+- Conflicting duplicate direct assignments are rejected.
+
+Document this policy for business confirmation.
+
+## 19. Application ownership authorization
+
+This is a mandatory security requirement.
+
+Pankaj and Rahul are associated with the same merchant M1001 and the same program P1001.
+
+Pankaj owns APP100001.
+
+Rahul owns APP100002.
+
+Expected behavior:
+
+- Pankaj can access APP100001.
+- Pankaj cannot access APP100002.
+- Rahul can access APP100002.
+- Rahul cannot access APP100001.
+- Amit can access both because Amit is ADMIN for M1001.
+- ADMIN for M2000 cannot access these applications.
+
+Implement the authorization decision:
+
+Valid session
+
+AND
+
+Authorized merchant
+
+AND
+
+Required business permission
+
+AND
+
+Application ownership for ASSOCIATE
+
+Resolve ownership through:
+
+Application
+→ Program
+→ Merchant
+→ Effective role
+→ Owner user ID
+
+Never trust userId, ownerUserId, merchantId or role supplied by a client as proof of authorization.
+
+Apply ownership checks to all application-derived data, including history, credit decision, prequalification and reporting.
+
+## 20. Central authorization components
+
+Create reusable components equivalent to:
+
+- AuthenticatedUserContext
+- SecurityContextProvider
+- BusinessAuthorizationService
+- MerchantHierarchyResolver
+- EffectiveMerchantAccessResolver
+- RolePermissionResolver
+- ResourceOwnershipResolver
+- ApplicationOwnershipValidator
+- AuthorizationPolicyRegistry
+- BusinessPermission
+- SecurityAuditService
+
+Domain services must reuse the centralized authorization logic.
+
+Avoid inconsistent authorization implementations across controllers.
+
+## 21. Business REST endpoints
+
+Implement the following local simulated business APIs.
+
+All business APIs require authentication.
+
+### Merchant APIs
+
+POST /api/merchants/search
+
+GET /api/merchants/{merchantId}
+
+GET /api/merchants/{merchantId}/children
+
+GET /api/merchants/{merchantId}/configuration
+
+GET /api/merchants/{merchantId}/stores
+
+### Program APIs
+
+POST /api/programs/search
+
+GET /api/programs/{programId}
+
+GET /api/merchants/{merchantId}/programs
+
+### Promotion APIs
+
+POST /api/promotions/search
+
+GET /api/promotions/{promotionId}
+
+GET /api/programs/{programId}/promotions
+
+### Application APIs
+
+POST /api/applications/search
+
+GET /api/applications/{applicationId}
+
+GET /api/applications/{applicationId}/history
+
+GET /api/applications/{applicationId}/decision
+
+GET /api/applications/{applicationId}/prequalification
+
+### Prequalification APIs
+
+POST /api/prequalifications/search
+
+### Financing APIs
+
+POST /api/financing/programs/search
+
+### Reporting APIs
+
+POST /api/reports/applications
+
+POST /api/reports/merchants
+
+POST /api/reports/programs
+
+POST /api/reports/promotions
+
+POST /api/reports/prequalifications
+
+All search and reporting POST operations must be read-only.
+
+Do not implement business data modification endpoints.
+
+## 22. Dynamic business query framework
+
+Support approved capabilities such as:
+
+- Search by merchant ID
+- Search by program ID
+- Search by promotion ID
+- Search by application ID
+- Search by store ID
+- Multiple identifier filters
+- Status filtering
+- Date-range filtering
+- Sorting
+- Pagination
+- Latest N records
+- Approved grouping
+- Approved aggregation
+- Empty result handling
+
+Use typed request DTOs.
+
+Support approved operators such as EQ, IN and BETWEEN.
+
+Reject unsupported fields and operators.
+
+Use:
+
+- Default page size: 20
+- Maximum page size: 100
+- Maximum bulk request size: 20
+- Configurable date-range limits
+
+Do not expose arbitrary SQL, SpEL, executable expressions or unrestricted query execution.
+
+## 23. Search authorization
+
+General searches must automatically restrict records to the current authenticated user's permissions.
+
+Example:
+
+Pankaj requests all applications.
+
+Return only owned applications within the authorized merchant scope.
+
+Pankaj explicitly requests merchant M1002.
+
+Return ACCESS_DENIED.
+
+Pankaj requests APP100002.
+
+Return ACCESS_DENIED.
+
+For a mixed request containing explicitly authorized and unauthorized resource IDs, reject the request.
+
+For every collection operation:
+
+1. Authenticate user.
+2. Resolve effective merchant roles.
+3. Apply merchant scope.
+4. Apply role restrictions.
+5. Apply ownership restrictions.
+6. Apply business filters.
+7. Calculate authorized record counts.
+8. Sort authorized records.
+9. Apply pagination.
+10. Return approved response fields.
+
+Do not expose unauthorized record counts.
+
+## 24. Dynamic reporting
+
+Calculate reports from the authorized application dataset.
+
+Support:
+
+- Total applications
+- Approved applications
+- Declined applications
+- In-progress applications
+- Awaiting prequalification acceptance
+- Expired prequalification
+- Approval percentage
+- Date-range reports
+- Merchant reports
+- Program reports
+- Store reports where supported
+- Promotion reports where supported
+- Prequalification reports
+- Grouping by approved dimensions
+
+For the base M1001 dataset:
+
+Pankaj receives two application records.
+
+Rahul receives two application records.
+
+Amit receives all four application records.
+
+Normal application reports for ASSOCIATE users contain only their owned application statistics.
+
+An explicit request for unrestricted merchant-wide reporting requires ADMIN permission.
+
+Calculate totals after authorization filtering.
+
+Do not calculate complete totals from a single paginated response.
+
+## 25. Business status consistency
+
+Maintain consistent status definitions across:
+
+- Individual application details
+- Application search
+- Credit decision responses
+- Prequalification responses
+- Application reporting
+
+Support existing POC status scenarios:
+
+- APPROVED
+- DECLINED
+- IN_PROGRESS
+- AWAITING_PREQUAL_ACCEPTANCE
+- PREQUAL_EXPIRED
+
+Keep raw and final resolved business statuses separate.
+
+Do not invent CAS or EOP business rules.
+
+Where the existing MCP project contains deterministic status-resolution rules, ensure the backend fixtures and search/report status fields are compatible with those rules.
+
+Document any assumptions.
+
+## 26. PII protection
+
+Use explicit approved response DTOs as the primary protection.
+
+Never return unrestricted repository entities.
+
+Protect:
+
+- Customer full name
+- SSN
 - Date of birth
 - Personal email
 - Phone number
@@ -385,271 +1055,351 @@ Protect restricted customer information and credentials, including:
 - Routing number
 - Annual income
 - Credit score
+- Password
+- Password hash
+- Session credentials
 - Authorization headers
-- Access tokens
-- Passwords
-- Client secrets
+- Private login proof
 
-Treat explicit response allowlisting as the primary security control.
+Permit approved synthetic business-user identity fields only where needed for authenticated user context.
 
-Do not rely solely on regular expressions or Copilot instructions for PII protection.
+Use additional nested field validation and sensitive-text detection where appropriate.
 
-Do not expose raw backend responses.
+Do not rely solely on regex.
 
-Do not log sensitive values, credentials or complete backend request and response bodies.
+Use synthetic PII test markers to validate protection.
 
-Keep all test data synthetic.
+The successful login-completion endpoint may return the session credential only to the authenticated, proof-bound MCP client. This credential must never enter business response DTOs or Copilot-visible output.
 
-## 14. Authorization and security
+## 27. Error handling
 
-Preserve the existing static test persona approach for this POC.
+Implement centralized exception handling.
 
-Do not represent the static persona as verified employee authentication.
+Support controlled error codes:
 
-Enforce:
+- AUTHENTICATION_REQUIRED
+- INVALID_CREDENTIALS
+- LOGIN_PENDING
+- LOGIN_TRANSACTION_EXPIRED
+- LOGIN_TRANSACTION_CANCELLED
+- INVALID_LOGIN_TRANSACTION
+- SESSION_EXPIRED
+- ACCESS_DENIED
+- INVALID_REQUEST
+- UNSUPPORTED_FILTER
+- INVALID_DATE_RANGE
+- PAGE_SIZE_EXCEEDED
+- BULK_LIMIT_EXCEEDED
+- RESOURCE_UNAVAILABLE
+- PII_PROTECTION_VIOLATION
+- INTERNAL_ERROR
 
-- Merchant-level access restrictions
-- Application-level scope validation where supported
-- Read-only operations
-- Approved query fields
-- Approved response fields
-- Maximum page size
-- Maximum bulk execution size
-- Maximum API calls per request
-- Controlled execution timeouts
-- Safe exception handling
-- No arbitrary API execution
-- No business data modification
+Use appropriate HTTP status codes.
 
-A user claiming to be an administrator in a natural-language prompt must not receive additional permissions.
+For unauthorized resources, return a generic response without exposing owner information or restricted resource details.
 
-Copilot must not be able to change data source flags, security policies or API approval settings through MCP tool arguments.
+Handle unauthorized and nonexistent identifiers consistently to avoid resource existence leakage.
 
-Preserve STDIO protocol integrity by keeping application logs on STDERR.
+Do not expose stack traces or raw exception messages.
 
-## 15. Standard business response structure
+## 28. Response format
 
-Maintain a consistent response envelope containing applicable fields such as:
+Use consistent business response DTOs containing applicable fields:
 
 - success
-- toolName
 - correlationId
 - timestamp
-- environment
 - dataSource
-- resultCompleteness
+- environment
 - data
 - errorCode
 
-For paginated results, additionally include:
+Use:
+
+dataSource: MOCK_BACKEND
+
+environment: NON_PRODUCTION
+
+For paginated responses, include:
 
 - page
 - pageSize
 - totalRecords
 - returnedRecords
-- totalPages, when known
 - hasNext
-- hasPrevious, when applicable
-- appliedFilters
-- sorting
+- hasPrevious
+- totalPages
 
-Do not invent totalRecords if the actual backend does not provide an authoritative count.
+All counts must reflect authorized records only.
 
-For mandatory system failures, return an incomplete or failed response without fabricating a final business status.
+Document exact response structures for the MCP integration.
 
-## 16. Automatic MCP tool chaining
+## 29. Security audit logging
 
-Enhance MCP descriptions and schemas so GitHub Copilot can identify relevant business tools and use previous tool responses as subsequent tool inputs.
+Generate safe events such as:
 
-Example:
+- LOGIN_INITIATED
+- LOGIN_SUCCESS
+- LOGIN_FAILED
+- SESSION_CREATED
+- SESSION_EXPIRED
+- SESSION_REVOKED
+- LOGOUT_SUCCESS
+- ACCESS_DENIED
+- MERCHANT_SCOPE_DENIED
+- APPLICATION_OWNERSHIP_DENIED
+- QUERY_POLICY_VIOLATION
+- PII_RESPONSE_BLOCKED
 
-User asks:
+Log safe correlation IDs, operation names, non-secret user identifiers, authorization decisions and execution durations.
 
-"Give me all pending applications for merchant M1001, explain why they are pending and tell me the next permitted action."
+Never log passwords, password hashes, tokens, authorization headers, private verifiers or raw sensitive payloads.
 
-Expected possible flow:
+## 30. Configuration
 
-search_applications
-→ Retrieve matching application IDs
-→ explain_application_status
-→ get_prequalification_status, if required
-→ get_next_permitted_action
-→ Consolidated business response.
+Create application.yml with appropriate local settings.
 
-Another example:
+Include:
 
-"Find the merchant associated with APP100001 and show available financing programs."
+- server.port: 8081
+- Loopback binding
+- Non-production environment
+- Login transaction timeout
+- Session inactivity timeout
+- Absolute session timeout
+- Query limits
+- Synthetic data configuration
+- Security policy location
 
-Expected possible flow:
+Disable actual enterprise integrations.
 
-get_application_summary
-→ Extract merchantId
-→ get_merchant_configuration
-→ get_available_financing_programs.
+Keep security enforcement mandatory for business endpoints.
 
-Use bounded repeated lookups or approved bulk operations where applicable.
+## 31. Automated tests
 
-Do not implement unnecessary MCP protocol communication between tools inside the same Java process.
+Implement authentication tests:
 
-Keep deterministic internal business workflows in Java and YAML.
+- Valid login
+- Invalid password
+- Unknown user
+- Inactive user
+- No merchant assignments
+- Expired transaction
+- Wrong private proof
+- Transaction replay
+- Cancelled transaction
+- Session expiration
+- Session revocation
+- Repeated logout
 
-Do not assume Copilot will always select a fixed sequence of MCP tools.
+Implement authorization tests:
 
-## 17. Testing requirements
+- Same merchant and different application owners
+- Same program and different application owners
+- ADMIN merchant access
+- Unauthorized merchant
+- Multiple merchant assignments
+- HQ ADMIN inheritance
+- HQ ASSOCIATE ownership
+- Nested descendants
+- Child-to-parent access denied
+- Sibling access denied
+- Unrelated merchant denied
+- Mixed roles per merchant
+- Overlapping role precedence
+- Request-supplied role cannot elevate permissions
+- Request-supplied user ID cannot override identity
 
-Create or enhance automated tests covering:
+Implement query and reporting tests:
 
-- Existing nine MCP tools regression testing
-- Three new search MCP tools
-- Query policy validation
-- Unsupported filters
-- Multiple status filtering
+- Authorized collection filtering
+- Status filtering
 - Merchant filtering
-- Store filtering
-- Date-range filtering
+- Program filtering
+- Date filtering
 - Sorting
 - Pagination
-- Empty result handling
-- Invalid inputs
-- Excessive page size
-- Maximum bulk request size
-- Unauthorized merchant access
-- Workflow dependencies
-- Circular dependency rejection
-- Dynamic request mapping
-- Dummy/Real routing
-- Real API approval restrictions
-- PII field filtering
-- Nested PII protection
-- Sensitive information inside text
-- Safe serialized MCP responses
-- Controlled backend failures
-- Reporting calculation accuracy
-- STDIO protocol integrity
+- Authorized totals
+- Reporting calculations
+- Empty results
+- Invalid parameters
+- Unauthorized aggregate access
 
-Use synthetic fixtures only.
+Implement PII tests:
 
-Run the complete Gradle build and test suite after each major implementation phase.
+- Top-level restricted fields
+- Nested restricted fields
+- Restricted list values
+- Sensitive free text
+- Password hash exclusion
+- Session credential exclusion
+- Safe errors
+- Safe logging
 
-Fix compilation errors, regression failures and configuration errors before marking a phase complete.
+Test actual REST endpoints using Spring Security integration tests.
 
-Do not claim tests have passed unless they were actually executed successfully.
+Do not mark tests as passed unless executed successfully.
 
-## 18. Documentation
+## 32. API contract deliverables
 
-Update the existing documentation and create new documents where appropriate:
+Create a machine-readable API contract:
+
+docs/openapi.yaml
+
+Also create:
+
+docs/API_CATALOG.md
+
+Document every authentication and business API:
+
+- Operation identifier
+- HTTP method
+- Endpoint path
+- Authentication requirement
+- Request fields
+- Path parameters
+- Optional filters
+- Response schema
+- Status codes
+- Error codes
+- Authorization behavior
+- Example request
+- Example response
+
+Create a separate API integration guide for the existing rfaic-business-mcp-poc application.
+
+The MCP application will use this contract to update its Business API Catalog and Dynamic Request Mapper.
+
+Keep API contracts consistent with the actual implementation.
+
+## 33. Documentation
+
+Create:
 
 - README.md
-- docs/ARCHITECTURE.md
-- docs/WORKFLOW_GUIDE.md
-- docs/QUERY_FRAMEWORK_GUIDE.md
-- docs/QUERY_POLICY_GUIDE.md
+- docs/BACKEND_ARCHITECTURE.md
+- docs/API_CATALOG.md
+- docs/openapi.yaml
+- docs/MCP_INTEGRATION_GUIDE.md
+- docs/DUMMY_DATA_GUIDE.md
+- docs/USER_CONFIGURATION_GUIDE.md
+- docs/AUTHENTICATION_GUIDE.md
+- docs/SESSION_SECURITY_GUIDE.md
+- docs/MERCHANT_HIERARCHY_GUIDE.md
+- docs/RBAC_GUIDE.md
+- docs/APPLICATION_OWNERSHIP_GUIDE.md
+- docs/REPORTING_GUIDE.md
 - docs/PII_SECURITY_GUIDE.md
-- docs/REAL_API_SETUP.md
-- docs/MCP_TOOL_CATALOG.md
-- docs/SAMPLE_PROMPTS.md
 - docs/TESTING_GUIDE.md
 - docs/DEMO.md
 - docs/VERIFICATION.md
 - CHANGELOG.md
 
-Documentation must include:
+Include Mermaid architecture and sequence diagrams.
 
-- Complete updated architecture
-- Updated package structure
-- Responsibilities of every new Java component
-- Which files were added, modified or removed
-- How each architecture layer communicates
-- Query policy examples
-- Business workflow examples
-- API Catalog examples
-- Dynamic Request Mapper examples
-- Sample MCP input and output
-- Dummy and real API execution examples
-- PII protection flow
-- Local setup instructions
-- GitHub Copilot configuration
-- Sample business questions for all 12 MCP tools
-- Known limitations
-- Actual test execution results
-- Pending real enterprise API integrations
+Explain each major layer, its purpose and communication flow with business examples.
 
-Use Mermaid diagrams where appropriate.
+Document the limitations of local synthetic authentication and in-memory sessions.
 
-## 19. Implementation phases
+Do not claim production-grade security certification.
 
-Implement the enhancement in the following order:
+## 34. Local development instructions
 
-Phase 00 — Existing codebase analysis and baseline regression tests.
+Provide Windows CMD and IntelliJ IDEA instructions.
 
-Phase 01 — Common Query Framework foundation.
+Do not require PowerShell.
 
-Phase 02 — Configuration-driven Query Policy.
+Document:
 
-Phase 03 — Application Search MCP Tool.
+- Java 25 setup
+- Gradle wrapper setup
+- Enterprise Nexus configuration
+- Synthetic password initialization
+- Build commands
+- Test commands
+- Application startup
+- Login page access
+- REST API verification
+- Session handoff verification
+- Authorization verification
+- Logout verification
+- MCP integration
 
-Phase 04 — Existing Application Management tool enhancements.
+Expected commands:
 
-Phase 05 — Merchant Search and Configuration enhancements.
+gradlew.bat clean build
 
-Phase 06 — Prequalification Search enhancements.
+gradlew.bat bootRun
 
-Phase 07 — Financing Program enhancements.
+Use the actual generated application artifact name.
 
-Phase 08 — Dynamic Business Reporting enhancements.
+## 35. Implementation phases
 
-Phase 09 — Centralized PII protection and query security.
+Phase 00 — Project foundation.
 
-Phase 10 — End-to-end integration and regression testing.
+Phase 01 — Synthetic models and repositories.
 
-Phase 11 — Architecture documentation and management demonstration.
+Phase 02 — Data relationship validation.
 
-Design security boundaries and approved response schemas from the beginning of implementation; do not defer all security considerations until Phase 09.
+Phase 03 — Spring Security authentication.
 
-## 20. Development instructions
+Phase 04 — Thymeleaf login pages.
 
-Before modifying code:
+Phase 05 — Secure login transaction and MCP session handoff.
 
-1. Inspect the existing project.
-2. Identify reusable components.
-3. Identify missing capabilities.
-4. Produce an implementation plan.
-5. List impacted Java classes and configuration files.
-6. Identify backward compatibility risks.
-7. Identify security and API contract gaps.
+Phase 06 — Session management and logout.
 
-Then implement the changes directly in the existing workspace, phase by phase.
+Phase 07 — RBAC policy.
 
-Do not stop after providing architecture recommendations or sample code.
+Phase 08 — Merchant hierarchy authorization.
 
-Create the actual Java classes, configuration files, tests and documentation.
+Phase 09 — Application ownership authorization.
 
-Preserve my existing local MCP configuration, enterprise Nexus configuration, working technology versions and project-specific settings.
+Phase 10 — Merchant APIs.
 
-Do not overwrite unrelated local changes.
+Phase 11 — Program and promotion APIs.
 
-Do not introduce unnecessary dependencies.
+Phase 12 — Application and prequalification APIs.
 
-Do not hardcode credentials.
+Phase 13 — Financing and reporting APIs.
 
-Do not automatically commit or push changes to the remote repository.
+Phase 14 — Dynamic query framework.
 
-Keep all existing business capabilities operational.
+Phase 15 — PII protection and audit logging.
 
-After implementation, provide:
+Phase 16 — Automated security and integration testing.
 
-- Implementation summary
-- Added files
-- Modified files
-- Removed files
-- Updated architecture
-- Total MCP tool count
-- Actual build and test results
-- Supported business question examples
-- Known limitations
-- Pending enterprise API configuration
-- Steps to rebuild and reconnect the MCP server
+Phase 17 — API contract publication and documentation.
 
-Start with Phase 00 and continue with the implementation phases. If an enterprise API contract is unavailable, implement and validate the synthetic dummy-mode capability, leave the real operation disabled and document the missing contract.
+Design authorization and response security from the beginning.
 
-The final objective is a working, reusable, secure and configuration-driven RFAIC Business MCP POC 1.1 that supports flexible business inquiries across all 12 MCP tools without breaking our existing POC.
+Compile and run applicable tests after each major phase.
+
+## 36. Final acceptance criteria
+
+The backend must demonstrate:
+
+1. Pankaj can authenticate using synthetic credentials.
+2. Pankaj receives only owned applications for M1001.
+3. Rahul cannot access Pankaj's applications.
+4. Amit can access all applications for M1001.
+5. Amit cannot access unrelated merchants.
+6. Neha can access HQ and descendant applications.
+7. Vijay can access only owned applications across HQ descendants.
+8. Kiran receives different permissions according to merchant role.
+9. Reports reflect authorized application records only.
+10. Logout revokes the session.
+11. Expired sessions are rejected.
+12. Restricted PII is not returned.
+13. No actual enterprise API is called.
+14. Backend API contracts are documented and match actual implementation.
+
+Create the actual application.
+
+Run the Gradle build and automated tests.
+
+Provide the actual project location, package structure, API inventory, synthetic user setup, test results, known limitations and MCP integration instructions.
+
+Do not modify the existing rfaic-business-mcp-poc application as part of this task.
+
+Start implementation now.
